@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis XV Años - Invitación Exclusiva</title>
+    <!-- Tailwind CSS para Estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@200;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+    <!-- FontAwesome para Iconos y AOS para Animaciones de Scroll -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Swiper CSS para la Galería Deslizable -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+
+    <style>
+        body { font-family: 'Montserrat', sans-serif; }
+        .serif-title { font-family: 'Cormorant Garamond', serif; }
+        .script-font { font-family: 'Pinyon Script', cursive; }
+        
+        /* ==========================================================================
+           !!! CONFIGURACIÓN: COLORES PRINCIPALES DE LA INVITACIÓN
+           Si cambias de temática (ej. Azul, lila), puedes reemplazar estos códigos HEX
+           ========================================================================== */
+        .text-rosegold { color: #b76e79; }          /* Color de texto Oro Rosa */
+        .bg-rosegold { background-color: #b76e79; }  /* Color de fondo de botones */
+        .border-rosegold { border-color: #e8d3d6; }  /* Color de bordes decorativos */
+        
+        #particles-js { position: fixed; width: 100%; height: 100%; top: 0; left: 0; z-index: 1; pointer-events: none; }
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+    </style>
+</head>
+<body class="bg-[#fcf9f5] text-gray-700 antialiased min-h-screen flex justify-center items-center p-0 relative">
+
+    <!-- Efecto visual de brillos flotantes en el fondo -->
+    <div id="particles-js"></div>
+
+    <!-- ==========================================================================
+       PANTALLA DE APERTURA (SOBRE VIRTUAL)
+       ========================================================================== */ -->
+    <div id="envelope-overlay" class="fixed inset-0 z-50 bg-[#fdfbf7] flex flex-col justify-center items-center text-center px-6 transition-all duration-1000">
+        <div id="loading-box" class="text-rosegold text-sm font-light uppercase tracking-widest">
+            <i class="fa-solid fa-compass-drafting animate-spin text-2xl mb-2 block"></i> Cargando invitación...
+        </div>
+        <div id="envelope-content" class="space-y-6 max-w-sm hidden">
+            <span class="serif-title text-5xl text-rosegold/40">❖</span>
+            <p class="tracking-[0.4em] text-xs uppercase font-light text-gray-400">Preparado especialmente para:</p>
+            
+            <!-- Nombre del invitado que se carga desde la base de datos automáticamente -->
+            <h2 id="intro-nombre-familia" class="serif-title text-2xl font-semibold text-gray-800 tracking-wide">Invitado Especial</h2>
+            
+            <div class="w-12 h-[1px] bg-rosegold/50 mx-auto my-4"></div>
+            <button onclick="openInvitation()" class="bg-rosegold text-white text-xs uppercase tracking-widest px-8 py-3.5 rounded-full shadow-lg transition-all active:scale-95">
+                <i class="fa-solid fa-envelope-open mr-2"></i> Abrir Invitación
+            </button>
+        </div>
+    </div>
+
+    <!-- REPRODUCTOR MÚSICA FLOTANTE -->
+    <div class="fixed top-4 right-4 z-40 hidden" id="musicContainer">
+        <button id="musicBtn" onclick="toggleMusic()" class="w-11 h-11 rounded-full bg-white/90 shadow-md flex items-center justify-center text-rosegold border transition-all">
+            <i id="musicIcon" class="fa-solid fa-music"></i>
+        </button>
+        
+        <!-- !!! CONFIGURACIÓN: MÚSICA DE FONDO
+             Cambia el link de abajo por el archivo MP3 directo de la canción elegida -->
+        <audio id="bgSong" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+    </div>
+
+    <!-- ==========================================================================
+       CONTENEDOR DE LA INVITACIÓN (DISEÑO ESTILO APP)
+       ========================================================================== */ -->
+    <div class="w-full max-w-md bg-white min-h-screen overflow-hidden flex flex-col justify-between relative border z-10 shadow-xl">
+        
+        <!-- PORTADA PRINCIPAL -->
+        <header class="relative h-[550px] flex flex-col justify-end items-center text-center pb-16 overflow-hidden">
+            <!-- ==========================================================================
+                 !!! CONFIGURACIÓN: FOTO DE PORTADA PRINCIPAL
+                 Reemplaza la URL que está abajo en "background-image: url('...')" por tu foto de Postimages
+                 ========================================================================== -->
+            <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?q=80&w=1000');">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#ffffff] via-black/20 to-black/10"></div>
+            </div>
+            
+            <div class="relative z-10 px-6 space-y-2">
+                <!-- !!! CONFIGURACIÓN: NOMBRE DE LA QUINCEAÑERA -->
+                <span class="script-font text-8xl text-rosegold block drop-shadow-sm">Valentina</span>
+                
+                <!-- !!! CONFIGURACIÓN: FECHA VISUAL -->
+                <p class="serif-title text-lg tracking-[0.2em] text-gray-800 font-light">17 DE OCTUBRE DE 2026</p>
+                
+                <!-- !!! CONFIGURACIÓN: BOTÓN AGENDAR EN GOOGLE CALENDAR -->
+                <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=XV+Años+de+Valentina&dates=20261017T180000Z/20261018T020000Z" target="_blank" class="inline-flex items-center space-x-1.5 text-[10px] uppercase tracking-widest bg-white/80 text-gray-600 px-3 py-1.5 rounded-full border shadow-sm mt-3">
+                    <i class="fa-solid fa-calendar-plus text-rosegold"></i><span>Agendar Evento</span>
+                </a>
+            </div>
+        </header>
+
+        <main class="bg-white px-6 pb-12 space-y-12">
+            
+            <!-- FRASE DE BIENVENIDA -->
+            <section class="text-center space-y-3 pt-6" data-aos="fade-up">
+                <!-- !!! CONFIGURACIÓN: TEXTO / POEMA DE LA QUINCEAÑERA -->
+                <p class="serif-title text-2xl italic text-gray-500 leading-relaxed px-4">
+                    "Hay instantes en que el tiempo se detiene y la realidad se convierte en un sueño perfecto."
+                </p>
+            </section>
+
+            <!-- CUENTA REGRESIVA REJAS -->
+            <section class="bg-gradient-to-br from-[#fffbfa] to-[#fff6f6] border border-rosegold rounded-2xl p-6 text-center shadow-sm" data-aos="fade-up">
+                <h3 class="serif-title text-sm italic tracking-widest text-rosegold font-semibold mb-4">Faltan solo</h3>
+                <div class="grid grid-cols-4 gap-2 text-center">
+                    <div><span id="days" class="block serif-title text-3xl font-light text-gray-800">00</span><span class="text-[9px] uppercase text-gray-400 tracking-wider">Días</span></div>
+                    <div><span id="hours" class="block serif-title text-3xl font-light text-gray-800">00</span><span class="text-[9px] uppercase text-gray-400 tracking-wider">Horas</span></div>
+                    <div><span id="minutes" class="block serif-title text-3xl font-light text-gray-800">00</span><span class="text-[9px] uppercase text-gray-400 tracking-wider">Min</span></div>
+                    <div><span id="seconds" class="block serif-title text-3xl font-light text-gray-800">00</span><span class="text-[9px] uppercase text-gray-400 tracking-wider">Seg</span></div>
+                </div>
+            </section>
+
+            <!-- ÁLBUM DE FOTOS CAROUSEL -->
+            <section class="space-y-4" data-aos="fade-up">
+                <h2 class="serif-title text-2xl text-center text-gray-800 tracking-wide">Álbum de Recuerdos</h2>
+                <div class="swiper mySwiper rounded-2xl overflow-hidden shadow-md">
+                    <div class="swiper-wrapper">
+                        <!-- ==========================================================================
+                             !!! CONFIGURACIÓN: FOTO SLIDER 1 
+                             Cambia la URL de abajo en "background-image: url('...')" por la primera foto de la galería
+                             ========================================================================== -->
+                        <div class="swiper-slide h-64 bg-cover bg-center" style="background-image: url('https://i.postimg.cc/rmGsKQqP/Diseno-sin-titulo.png');"></div>
+                        
+                        <!-- ==========================================================================
+                             !!! CONFIGURACIÓN: FOTO SLIDER 2
+                             Cambia la URL de abajo en "background-image: url('...')" por la segunda foto de la galería
+                             ========================================================================== -->
+                        <div class="swiper-slide h-64 bg-cover bg-center" style="background-image: url('https://i.postimg.cc/0QzbzbF3/beef-tacos.webp');"></div>
+                    </div>
+                    <div class="swiper-pagination"></div>
+                </div>
+            </section>
+
+            <!-- ITINERARIOS Y UBICACIONES -->
+            <section class="space-y-6">
+                <h2 class="serif-title text-2xl text-center text-gray-800 tracking-wide" data-aos="fade-up">Ubicaciones</h2>
+                
+                <!-- TARJETA 1: IGLESIA -->
+                <div class="bg-[#fcfaf7] rounded-2xl p-5 border border-gray-100 text-center space-y-3" data-aos="fade-up">
+                    <span class="text-xl text-rosegold"><i class="fa-solid fa-church"></i></span>
+                    
+                    <!-- !!! CONFIGURACIÓN: TEXTOS DE LA IGLESIA -->
+                    <h3 class="serif-title text-xl font-medium text-gray-800">Ceremonia Religiosa</h3>
+                    <p class="text-xs text-rosegold font-semibold tracking-widest">18:00 HRS</p>
+                    <p class="text-xs text-gray-500 leading-relaxed">Catedral Metropolitana de la Ciudad<br>Av. Independencia #450, Centro Histórico</p>
+                    
+                    <!-- !!! CONFIGURACIÓN: LINK GOOGLE MAPS IGLESIA
+                         Cambia el href con el enlace para compartir de Google Maps de la Iglesia -->
+                    <a href="https://maps.google.com" target="_blank" class="inline-flex items-center space-x-2 text-[11px] bg-rosegold text-white px-4 py-2 rounded-xl transition-transform active:scale-95 shadow-sm">
+                        <i class="fa-solid fa-location-dot"></i><span>Ver Mapa de la Iglesia</span>
+                    </a>
+                </div>
+
+                <!-- TARJETA 2: SALÓN DE EVENTOS -->
+                <div class="bg-[#fcfaf7] rounded-2xl p-5 border border-gray-100 text-center space-y-3" data-aos="fade-up">
+                    <span class="text-xl text-rosegold"><i class="fa-solid fa-champagne-glasses"></i></span>
+                    
+                    <!-- !!! CONFIGURACIÓN: TEXTOS DEL SALÓN -->
+                    <h3 class="serif-title text-xl font-medium text-gray-800">Recepción & Gala</h3>
+                    <p class="text-xs text-rosegold font-semibold tracking-widest">20:30 HRS</p>
+                    <p class="text-xs text-gray-500 leading-relaxed">Grand Palazzo Eventos & Jardín<br>Blvd. de los Reyes #1200, Col. Premium</p>
+                    
+                    <!-- !!! CONFIGURACIÓN: LINK GOOGLE MAPS SALÓN
+                         Cambia el href con el enlace para compartir de Google Maps del Salón -->
+                    <a href="https://maps.google.com" target="_blank" class="inline-flex items-center space-x-2 text-[11px] bg-rosegold text-white px-4 py-2 rounded-xl transition-transform active:scale-95 shadow-sm">
+                        <i class="fa-solid fa-map-location-dot"></i><span>Ver Mapa del Salón</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- PASE BOLETO QR DINÁMICO -->
+            <section class="border-2 border-dashed border-rosegold bg-[#fffcfc] rounded-2xl p-6 text-center space-y-4 shadow-inner" data-aos="fade-up">
+                <div class="flex justify-between items-center px-2">
+                    <span class="text-[10px] font-medium uppercase tracking-widest text-gray-400">Pase Familiar</span>
+                    <span class="text-xs font-semibold text-rosegold uppercase tracking-widest">VIP PASS ❖</span>
+                </div>
+                <div class="w-full h-[1px] bg-gray-200"></div>
+                
+                <h3 id="invitado-nombre-pase" class="serif-title text-2xl text-gray-800 font-bold">Cargando...</h3>
+                <p class="text-sm font-medium text-gray-600">Pases Disponibles: <span id="invitado-pases-num" class="text-rosegold font-bold text-lg">0</span></p>
+                
+                <div class="flex justify-center p-2 bg-white rounded-xl inline-block max-w-[150px] mx-auto border shadow-sm">
+                    <img id="qrCodeImg" src="" alt="Código QR" class="w-32 h-32 opacity-0 transition-opacity duration-500">
+                </div>
+                <p class="text-[9px] text-gray-400 font-mono">ID Seguro: <span id="invitado-id-txt" class="font-bold">#---</span></p>
+            </section>
+
+            <!-- PROTOCOLO EXTRA -->
+            <section class="grid grid-cols-2 gap-4" data-aos="fade-up">
+                <div class="bg-gray-50 rounded-xl p-4 text-center border">
+                    <i class="fa-solid fa-black-tie text-rosegold mb-1"></i>
+                    <!-- !!! CONFIGURACIÓN: VESTIMENTA -->
+                    <h4 class="serif-title text-xs font-semibold text-gray-800">Código de Vestimenta</h4>
+                    <p class="text-[11px] text-gray-400 font-light">Formal Riguroso</p>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-4 text-center border">
+                    <i class="fa-solid fa-envelope text-rosegold mb-1"></i>
+                    <!-- !!! CONFIGURACIÓN: REGALOS -->
+                    <h4 class="serif-title text-xs font-semibold text-gray-800">Regalo Ideal</h4>
+                    <p class="text-[11px] text-gray-400 font-light">Lluvia de Sobres</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- FOOTER DE CONFIRMACIÓN -->
+        <footer class="bg-[#fdfbf7] border-t p-6 text-center space-y-4 rounded-b-3xl">
+            <div id="rsvp-controls" class="space-y-4">
+                <div class="space-y-1">
+                    <h4 class="serif-title text-xl text-gray-800 italic">¿Contamos con tu presencia?</h4>
+                    <p class="text-[11px] text-gray-400">Selecciona el número de personas que asistirán:</p>
+                </div>
+                <select id="select-asistentes" class="w-full max-w-[120px] mx-auto border p-2 rounded-xl text-xs bg-white text-center font-bold focus:outline-none"></select>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="registrarConfirmacion('Confirmado')" class="bg-emerald-600 text-white text-xs font-medium py-3 rounded-xl shadow-md flex items-center justify-center gap-1.5"><i class="fa-solid fa-circle-check"></i> Sí Asistiremos</button>
+                    <button onclick="registrarConfirmacion('Rechazado')" class="bg-rose-600 text-white text-xs font-medium py-3 rounded-xl shadow-md flex items-center justify-center gap-1.5"><i class="fa-solid fa-circle-xmark"></i> No Puedo Ir</button>
+                </div>
+            </div>
+            <div id="rsvp-status-message" class="hidden p-4 rounded-xl text-xs font-semibold text-center"></div>
+        </footer>
+    </div>
+
+    <!-- LIBRERÍAS DE SOPORTE INTERACTIVO -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles-particles.js@2.12.0/tsparticles.particles.bundle.min.js"></script>
+
+    <script>
+        // ==========================================================================
+        // !!! CONFIGURACIÓN: URL API BACKEND (GOOGLE APPS SCRIPT)
+        // Pega aquí la dirección completa "/exec" que te dio tu hoja de Google Drive
+        // ==========================================================================
+        const API_URL = "https://script.google.com/macros/s/AKfycbyvNb_WfUfwNpM0QWk1_3XIJhpITZW1VvCyG8Cq7uRakbzq04zQWU8cYKrw4EVJ5O_O/exec";
+
+        // ==========================================================================
+        // !!! CONFIGURACIÓN: FECHA INTERNA CUENTA REGRESIVA
+        // Formato obligatorio: (Año, Mes, Día, Hora, Minutos, Segundos)
+        // Ojo: El mes inicia en 0 (Enero=0, Febrero=1... Septiembre=8, Octubre=9, etc.)
+        // ==========================================================================
+        const CALCULO_FECHA_EVENTO = new Date(2026, 9, 17, 18, 0, 0).getTime();
+
+        // ==========================================================================
+        // !!! CONFIGURACIÓN: MENSAJE EXTRA A WHATSAPP AL CONFIRMAR
+        // Cambia el número de celular de abajo (con prefijo de país sin el +)
+        // ==========================================================================
+        const TELEFONO_WHATSAPP_NOTIFICAR = "528125198131";
+
+
+        let currentId = null;
+
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            currentId = urlParams.get('id');
+
+            if (!currentId) {
+                document.getElementById('loading-box').innerHTML = "Enlace inválido.";
+                return;
+            }
+            consultarDatosInvitado();
+        };
+
+        function consultarDatosInvitado() {
+            fetch(API_URL, {
+                method: 'POST',
+                mode: 'cors',
+                body: JSON.stringify({ action: "getInvitadoPorId", id: currentId })
+            })
+            .then(res => res.json())
+            .then(invitado => {
+                if (!invitado) {
+                    document.getElementById('loading-box').innerHTML = "No registrado.";
+                    return;
+                }
+                
+                let pasesMaximos = Number(invitado.pases_asignados);
+                document.getElementById('intro-nombre-familia').innerText = invitado.invitado;
+                document.getElementById('invitado-nombre-pase').innerText = invitado.invitado;
+                document.getElementById('invitado-pases-num').innerText = pasesMaximos;
+                document.getElementById('invitado-id-txt').innerText = `#${invitado.id}`;
+                
+                const qrImg = document.getElementById('qrCodeImg');
+                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${invitado.id}`;
+                qrImg.onload = () => qrImg.classList.remove('opacity-0');
+
+                const select = document.getElementById('select-asistentes');
+                select.innerHTML = '';
+                for (let i = 1; i <= pasesMaximos; i++) {
+                    select.innerHTML += `<option value="${i}">${i} ${i === 1 ? 'Persona' : 'Personas'}</option>`;
+                }
+
+                evaluarEstatusPrevio(invitado);
+                document.getElementById('loading-box').classList.add('hidden');
+                document.getElementById('envelope-content').classList.remove('hidden');
+            });
+        }
+
+        function evaluarEstatusPrevio(invitado) {
+            if(invitado.estado !== "Pendiente") {
+                document.getElementById('rsvp-controls').classList.add('hidden');
+                const msgBox = document.getElementById('rsvp-status-message');
+                msgBox.classList.remove('hidden');
+                if(invitado.estado === "Confirmado") {
+                    msgBox.className = "p-4 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border";
+                    msgBox.innerHTML = `✓ ¡Confirmado para <b>${invitado.pases_confirmados}</b> personas!`;
+                } else {
+                    msgBox.className = "p-4 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border";
+                    msgBox.innerText = "❌ Registrado que no podrás asistir.";
+                }
+            }
+        }
+
+        function registrarConfirmacion(nuevoEstado) {
+            const pasesConf = nuevoEstado === 'Confirmado' ? document.getElementById('select-asistentes').value : 0;
+            document.getElementById('rsvp-controls').innerHTML = "<p class='text-xs text-gray-400 animate-pulse'>Guardando...</p>";
+            
+            fetch(API_URL, {
+                method: 'POST',
+                mode: 'cors',
+                body: JSON.stringify({ action: "confirmarAsistenciaWeb", id: currentId, pasesConfirmados: pasesConf, estado: nuevoEstado })
+            })
+            .then(res => res.json())
+            .then(() => {
+                consultarDatosInvitado();
+                if(nuevoEstado === 'Confirmado') {
+                    window.open(`https://wa.me/${TELEFONO_WHATSAPP_NOTIFICAR}?text=Hola!%20Confirmo%20nuestra%20asistencia%20con%20${pasesConf}%20pases.%20ID:%20%23${currentId}`, '_blank');
+                }
+            });
+        }
+
+        function openInvitation() {
+            document.getElementById('envelope-overlay').classList.add('opacity-0', 'pointer-events-none');
+            document.getElementById('musicContainer').classList.remove('hidden');
+            toggleMusic();
+            AOS.init({ duration: 1000, once: true });
+        }
+
+        function toggleMusic() {
+            const audio = document.getElementById('bgSong');
+            const icon = document.getElementById('musicIcon');
+            if (audio.paused) { audio.play().catch(e => {}); icon.className = "fa-solid fa-pause"; } 
+            else { audio.pause(); icon.className = "fa-solid fa-music"; }
+        }
+
+        setInterval(() => {
+            const now = new Date().getTime();
+            const diff = CALCULO_FECHA_EVENTO - now;
+            if (diff < 0) return;
+            document.getElementById('days').innerText = String(Math.floor(diff / (1000*60*60*24))).padStart(2, '0');
+            document.getElementById('hours').innerText = String(Math.floor((diff % (1000*60*60*24)) / (1000*60*60))).padStart(2, '0');
+            document.getElementById('minutes').innerText = String(Math.floor((diff % (1000*60*60)) / (1000*60))).padStart(2, '0');
+            document.getElementById('seconds').innerText = String(Math.floor((diff % (1000*60)) / 1000)).padStart(2, '0');
+        }, 1000);
+
+        var swiper = new Swiper(".mySwiper", { loop: true, pagination: { el: ".swiper-pagination", clickable: true }, autoplay: { delay: 3000 } });
+    </script>
+</body>
+</html>

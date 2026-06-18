@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gala Control - Panel de Administración</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+
+<!-- CODIGO CSS -->
+<style>
+        /* Fondo degradado sofisticado para todo el panel */
+        body {
+            background: linear-gradient(135deg, #fbf9f6 0%, #f3efea 100%);
+            min-h-screen: 100vh;
+        }
+
+        /* Navbar con efecto de cristal esmerilado */
+        nav {
+            background: rgba(255, 255, 255, 0.8) !important;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-b: 1px solid rgba(232, 211, 214, 0.5) !important;
+        }
+
+        /* Tarjetas de Métricas Estilo VIP */
+        .grid > div {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 32px 0 rgba(183, 110, 121, 0.04);
+            border-radius: 1.25rem !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .grid > div:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px 0 rgba(183, 110, 121, 0.08);
+            border-color: rgba(183, 110, 121, 0.3);
+        }
+
+        /* Contenedores Principales (Formulario y Tabla) */
+        section {
+            background: #ffffff !important;
+            border-radius: 1.5rem !important;
+            border: 1px solid rgba(232, 211, 214, 0.4) !important;
+            box-shadow: 0 10px 40px -10px rgba(139, 119, 112, 0.07) !important;
+            overflow: hidden;
+        }
+
+        /* Entradas de texto estilizadas */
+        input[type="text"], input[type="number"], select {
+            border: 1px solid #e5dfda !important;
+            border-radius: 0.75rem !important;
+            background-color: #fdfdfd;
+            transition: all 0.2s ease;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            border-color: #b76e79 !important;
+            box-shadow: 0 0 0 3px rgba(183, 110, 121, 0.15) !important;
+            background-color: #ffffff;
+        }
+
+        /* Botón Principal Animado */
+        #btn-submit {
+            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%) !important;
+            border-radius: 0.75rem !important;
+            transition: all 0.3s ease !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.05em;
+        }
+        #btn-submit:hover {
+            background: linear-gradient(135deg, #404040 0%, #262626 100%) !important;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15) !important;
+            transform: translateY(-1px);
+        }
+
+        /* Botón de Escáner QR Estilo Destellante */
+        nav button {
+            background: linear-gradient(135deg, #b76e79 0%, #9e5863 100%) !important;
+            border-radius: 0.75rem !important;
+            transition: all 0.3s ease !important;
+            box-shadow: 0 4px 15px rgba(183, 110, 121, 0.2) !important;
+        }
+        nav button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 22px rgba(183, 110, 121, 0.35) !important;
+        }
+
+        /* Cabeceras de la Tabla */
+        th {
+            font-family: 'Montserrat', sans-serif;
+            color: #8c827e !important;
+            letter-spacing: 0.08em;
+            background-color: #faf7f4 !important;
+            border-bottom: 2px solid #f1eae4 !important;
+        }
+
+        /* Filas de la Tabla al pasar el mouse */
+        tr {
+            transition: background-color 0.2s ease;
+        }
+        tr:hover {
+            background-color: rgba(24cf, 245, 242, 0.4) !important;
+        }
+
+        /* Micro-diseño para los botones de acción rápidos (Iconos) */
+        td button {
+            border-radius: 0.5rem !important;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease !important;
+        }
+        td button:hover {
+            transform: scale(1.1);
+        }
+    </style>
+
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased">
+
+    <!-- NAVBAR -->
+    <nav class="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shadow-sm">
+        <div class="flex items-center space-x-3">
+            <div class="bg-amber-600 text-white p-2 rounded-xl shadow-md">
+                <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold text-gray-900">Sistema de Control de Accesos</h1>
+                <p class="text-xs text-gray-500">Servidor de Control Externo</p>
+            </div>
+        </div>
+        <button onclick="abrirEscaner()" class="bg-amber-600 hover:bg-amber-700 text-white font-medium text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl shadow-sm flex items-center space-x-2">
+            <i class="fa-solid fa-qrcode"></i>
+            <span>Escanear QR</span>
+        </button>
+    </nav>
+
+    <!-- METRICAS -->
+    <main class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center space-x-4">
+                <div class="p-3 bg-blue-50 text-blue-600 rounded-xl"><i class="fa-solid fa-users text-xl"></i></div>
+                <div><span class="block text-xs text-gray-400 uppercase">Total Familias</span><span id="metric-total" class="text-2xl font-bold">0</span></div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center space-x-4">
+                <div class="p-3 bg-amber-50 text-amber-600 rounded-xl"><i class="fa-solid fa-ticket text-xl"></i></div>
+                <div><span class="block text-xs text-gray-400 uppercase">Asignados</span><span id="metric-asignados" class="text-2xl font-bold">0</span></div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center space-x-4">
+                <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl"><i class="fa-solid fa-circle-check text-xl"></i></div>
+                <div><span class="block text-xs text-gray-400 uppercase">Confirmados</span><span id="metric-confirmados" class="text-2xl font-bold">0</span></div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center space-x-4">
+                <div class="p-3 bg-purple-50 text-purple-600 rounded-xl"><i class="fa-solid fa-door-open text-xl"></i></div>
+                <div><span class="block text-xs text-gray-400 uppercase">En el Salón</span><span id="metric-asistencia" class="text-2xl font-bold">0</span></div>
+            </div>
+        </section>
+
+        <!-- CAMARA ESCANER -->
+        <section id="scanner-section" class="hidden bg-white border border-amber-200 rounded-3xl p-6 shadow-xl max-w-md mx-auto text-center space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-gray-800"><i class="fa-solid fa-camera text-amber-600"></i> Escáner de Acceso Directo</h3>
+                <button onclick="cerrarEscaner()" class="text-gray-400"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="reader" class="overflow-hidden rounded-2xl border bg-black"></div>
+            <div id="scanner-result" class="p-4 rounded-xl text-sm font-medium hidden"></div>
+        </section>
+
+        <!-- SECCIONES INFERIORES -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- FORMULARIO DINÁMICO (SOPORTA REGISTRO Y EDICIÓN) -->
+            <section class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm h-fit space-y-4">
+                <h3 id="form-title" class="font-bold text-gray-900 text-sm uppercase tracking-wider"><i class="fa-solid fa-user-plus text-amber-600"></i> Nuevo Invitado</h3>
+                <form id="add-form" onsubmit="procesarFormulario(event)" class="space-y-3">
+                    <!-- Campo oculto para saber si estamos editando -->
+                    <input type="hidden" id="form-id-edicion" value="">
+                    
+                    <input type="text" id="form-nombre" required class="w-full border p-2 rounded-xl text-sm" placeholder="Nombre de Familia">
+                    <input type="number" id="form-pases" min="1" required class="w-full border p-2 rounded-xl text-sm" placeholder="Pases Asignados">
+                    <input type="text" id="form-tel" class="w-full border p-2 rounded-xl text-sm" placeholder="Teléfono (Opcional)">
+                    
+                    <div class="space-y-2">
+                        <button type="submit" id="btn-submit" class="w-full bg-gray-900 hover:bg-gray-800 text-white text-xs uppercase tracking-wider py-3 rounded-xl transition-all">Agregar Invitado</button>
+                        <button type="button" id="btn-cancelar-edicion" onclick="cancelarEdicion()" class="hidden w-full bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs uppercase tracking-wider py-2 rounded-xl transition-all">Cancelar Edición</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- TABLA DE CONTROL ACTUALIZADA -->
+            <section class="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+                <div class="p-4 border-b bg-gray-50/50 flex items-center justify-between">
+                    <input type="text" id="search-input" oninput="filtrarTabla()" class="w-full max-w-xs p-2 border rounded-xl text-xs" placeholder="Buscar familia o ID...">
+                    <button onclick="cargarDatos()" class="p-2 text-gray-400 hover:text-amber-600"><i class="fa-solid fa-rotate"></i></button>
+                </div>
+                <div class="overflow-x-auto max-h-[500px]">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="bg-gray-50 text-[10px] font-bold text-gray-400 uppercase border-b">
+                                <th class="p-4">ID</th>
+                                <th class="p-4">Invitado</th>
+                                <th class="p-4 text-center">Pases (A/C)</th>
+                                <th class="p-4 text-center">Estado</th>
+                                <th class="p-4 text-center">¿Ingresó?</th>
+                                <th class="p-4 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-body" class="divide-y text-xs"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // 1. 🔴 CONFIGURACIÓN VISUAL DEL LINK
+        const URL_BASE_INVITACION = "file:///C:/Users/ger12/OneDrive/Desktop/Invitaciones%20XV%20a%C3%B1os/invitacion.html"; 
+
+        // 2. 🔴 PEGA AQUÍ TU URL GENERADA POR GOOGLE APPS SCRIPT
+        const API_URL = "https://script.google.com/macros/s/AKfycbyvNb_WfUfwNpM0QWk1_	3XIJhpITZW1VvCyG8Cq7uRakbzq04zQWU8cYKrw4EVJ5O_O/exec";
+
+        let html5QrcodeScanner;
+        let listaInvitados = [];
+
+        window.onload = () => cargarDatos();
+
+        function ejecutarAPI(datos, callback) {
+            fetch(API_URL, {
+                method: 'POST',
+                mode: 'cors',
+                body: JSON.stringify(datos)
+            })
+            .then(res => res.json())
+            .then(callback)
+            .catch(err => console.error("Error API:", err));
+        }
+
+        function cargarDatos() {
+            ejecutarAPI({ action: "getInvitados" }, (data) => {
+                listaInvitados = data;
+                renderTabla(data);
+                actualizarMetricas(data);
+            });
+        }
+
+        function renderTabla(data) {
+            const body = document.getElementById('tabla-body');
+            body.innerHTML = '';
+            data.forEach(inv => {
+                let estadoBadge = inv.estado === 'Confirmado' ? 'bg-emerald-50 text-emerald-700' : (inv.estado === 'Rechazado' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700');
+                let asistenciaBadge = inv.asistencia === 'Sí' ? 'bg-purple-100 text-purple-700 font-bold' : 'bg-gray-100 text-gray-400';
+                
+                let linkCompleto = `${URL_BASE_INVITACION}?id=${inv.id}`;
+
+                // Se empaquetan los datos en formato JSON String para pasarlos fácilmente al dar clic en Editar
+                let invString = JSON.stringify(inv).replace(/'/g, "&apos;").replace(/"/g, '&quot;');
+
+                body.innerHTML += `
+                    <tr class="hover:bg-gray-50/80 transition-colors">
+                        <td class="p-4 font-mono font-medium text-amber-800">${inv.id}</td>
+                        <td class="p-4 font-medium">${inv.invitado}</td>
+                        <td class="p-4 text-center">${inv.pases_asignados} / <span class="text-emerald-600">${inv.pases_confirmados}</span></td>
+                        <td class="p-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] ${estadoBadge}">${inv.estado}</span></td>
+                        <td class="p-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] ${asistenciaBadge}">${inv.asistencia === 'Sí' ? 'DENTRO' : 'NO'}</span></td>
+                        <td class="p-4 text-right space-x-1 flex items-center justify-end h-full pt-3">
+                            <button onclick="copiarAlPortapapeles('${linkCompleto}', this)" class="bg-blue-50 text-blue-600 hover:bg-blue-100 px-2 py-1 rounded-lg text-[11px] font-medium transition-all" title="Copiar enlace de WhatsApp">
+                                <i class="fa-solid fa-copy"></i>
+                            </button>
+                            <button onclick="cargarFormularioEdicion('${invString}')" class="bg-amber-50 text-amber-700 hover:bg-amber-100 px-2 py-1 rounded-lg text-[11px] font-medium transition-all" title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="eliminarInvitado('${inv.id}', '${inv.invitado}')" class="bg-rose-50 text-rose-600 hover:bg-rose-100 px-2 py-1 rounded-lg text-[11px] font-medium transition-all" title="Borrar">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // CONTROLADOR DINÁMICO DEL FORMULARIO
+        function procesarFormulario(e) {
+            e.preventDefault();
+            const idEdicion = document.getElementById('form-id-edicion').value;
+            const btn = document.getElementById('btn-submit');
+            
+            const nombre = document.getElementById('form-nombre').value;
+            const pases = document.getElementById('form-pases').value;
+            const tel = document.getElementById('form-tel').value;
+
+            btn.disabled = true;
+
+            if (idEdicion) {
+                // MODO EDICIÓN
+                btn.innerText = "Actualizando...";
+                ejecutarAPI({
+                    action: "editarInvitado",
+                    id: idEdicion,
+                    nombre: nombre,
+                    pases: pases,
+                    telefono: tel
+                }, () => {
+                    cancelarEdicion();
+                    cargarDatos();
+                });
+            } else {
+                // MODO NUEVO REGISTRO
+                btn.innerText = "Guardando...";
+                ejecutarAPI({
+                    action: "agregarInvitado",
+                    nombre: nombre,
+                    pases: pases,
+                    telefono: tel
+                }, () => {
+                    document.getElementById('add-form').reset();
+                    btn.innerText = "Agregar Invitado";
+                    btn.disabled = false;
+                    cargarDatos();
+                });
+            }
+        }
+
+        // CARGAR DATOS EN EL FORMULARIO PARA EDITAR
+        function cargarFormularioEdicion(invJsonRaw) {
+            const inv = JSON.parse(invJsonRaw);
+            
+            document.getElementById('form-title').innerHTML = `<i class="fa-solid fa-pen text-amber-600"></i> Editando ${inv.id}`;
+            document.getElementById('form-id-edicion').value = inv.id;
+            document.getElementById('form-nombre').value = inv.invitado;
+            document.getElementById('form-pases').value = inv.pases_asignados;
+            document.getElementById('form-tel').value = inv.telefono || "";
+            
+            const btnSubmit = document.getElementById('btn-submit');
+            btnSubmit.innerText = "Actualizar Datos";
+            btnSubmit.className = "w-full bg-amber-600 hover:bg-amber-700 text-white text-xs uppercase tracking-wider py-3 rounded-xl transition-all";
+            btnSubmit.disabled = false;
+
+            document.getElementById('btn-cancelar-edicion').classList.remove('hidden');
+        }
+
+        // CANCELAR MODO EDICIÓN Y VOLVER A LA NORMALIDAD
+        function cancelarEdicion() {
+            document.getElementById('add-form').reset();
+            document.getElementById('form-id-edicion').value = "";
+            document.getElementById('form-title').innerHTML = `<i class="fa-solid fa-user-plus text-amber-600"></i> Nuevo Invitado`;
+            
+            const btnSubmit = document.getElementById('btn-submit');
+            btnSubmit.innerText = "Agregar Invitado";
+            btnSubmit.className = "w-full bg-gray-900 hover:bg-gray-800 text-white text-xs uppercase tracking-wider py-3 rounded-xl transition-all";
+            btnSubmit.disabled = false;
+
+            document.getElementById('btn-cancelar-edicion').classList.add('hidden');
+        }
+
+        // ACCIÓN BORRAR CON CONFIRMACIÓN DE SEGURIDAD
+        function eliminarInvitado(id, nombre) {
+            if (confirm(`¿Estás completamente seguro de que deseas eliminar a la "${nombre}" de la lista?\nEsta acción no se puede deshacer.`)) {
+                ejecutarAPI({ action: "eliminarInvitado", id: id }, (res) => {
+                    if (res.success) {
+                        cargarDatos();
+                    } else {
+                        alert("Error: " + res.message);
+                    }
+                });
+            }
+        }
+
+        function copiarAlPortapapeles(link, boton) {
+            navigator.clipboard.writeText(link).then(() => {
+                const iconoOriginal = boton.innerHTML;
+                boton.innerHTML = `<i class="fa-solid fa-check text-emerald-600"></i>`;
+                boton.classList.replace('bg-blue-50', 'bg-emerald-50');
+                
+                setTimeout(() => {
+                    boton.innerHTML = iconoOriginal;
+                    boton.className = "bg-blue-50 text-blue-600 hover:bg-blue-100 px-2 py-1 rounded-lg text-[11px] font-medium transition-all";
+                }, 1500);
+            });
+        }
+
+        function filtrarTabla() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            renderTabla(listaInvitados.filter(inv => inv.invitado.toLowerCase().includes(query) || inv.id.toLowerCase().includes(query)));
+        }
+
+        function actualizarMetricas(data) {
+            document.getElementById('metric-total').innerText = data.length;
+            document.getElementById('metric-asignados').innerText = data.reduce((acc, inv) => acc + Number(inv.pases_asignados), 0);
+            document.getElementById('metric-confirmados').innerText = data.reduce((acc, inv) => acc + Number(inv.pases_confirmados), 0);
+            document.getElementById('metric-asistencia').innerText = data.filter(inv => inv.asistencia === 'Sí').length;
+        }
+
+        function abrirEscaner() {
+            document.getElementById('scanner-section').classList.remove('hidden');
+            html5QrcodeScanner = new Html5Qrcode("reader");
+            html5QrcodeScanner.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 250, height: 250 } },
+                onScanSuccess
+            ).catch(err => alert("Permiso de cámara denegado o error: " + err));
+        }
+
+        function cerrarEscaner() {
+            if(html5QrcodeScanner) {
+                html5QrcodeScanner.stop().then(() => document.getElementById('scanner-section').classList.add('hidden'));
+            }
+        }
+
+        function onScanSuccess(idInvitado) {
+            html5QrcodeScanner.pause();
+            const resDiv = document.getElementById('scanner-result');
+            resDiv.className = "p-4 rounded-xl text-sm font-medium block bg-gray-100 text-gray-700";
+            resDiv.innerText = "Procesando código QR...";
+
+            ejecutarAPI({ action: "validarAccesoQR", id: idInvitado.trim() }, (res) => {
+                if(res.status === "EXITOSO") {
+                    resDiv.className = "p-4 rounded-xl text-sm font-bold block bg-emerald-100 text-emerald-800";
+                    resDiv.innerHTML = `✓ ${res.message}<br>${res.invitado} (${res.pases} pases)`;
+                    cargarDatos();
+                } else {
+                    resDiv.className = "p-4 rounded-xl text-sm font-bold block bg-rose-100 text-rose-800";
+                    resDiv.innerText = res.message;
+                }
+                setTimeout(() => html5QrcodeScanner.resume(), 3000);
+            });
+        }
+    </script>
+</body>
+</html>
